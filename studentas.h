@@ -20,6 +20,14 @@ public:
               const std::vector<int>& nd, int egzaminas); 
     Studentas(std::istream& is);                        
     ~Studentas();                                   
+    
+    Studentas(const Studentas& kitas);               // kopijavimo konstruktorius
+    Studentas& operator=(const Studentas& kitas);    // kopijavimo priskyrimo operatorius
+    friend std::istream& operator>>(std::istream& is, Studentas& s);
+    friend std::ostream& operator<<(std::ostream& os, const Studentas& s);
+
+
+
 
     inline const std::string& vardas() const { return vardas_; }
     inline const std::string& pavarde() const { return pavarde_; }
