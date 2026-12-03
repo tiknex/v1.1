@@ -1,5 +1,7 @@
 #include "studentas.h"
 #include <algorithm>
+#include <iomanip>
+#include <sstream>
 
 static double vidurkis(const std::vector<int>& nd, int egz) {
     double suma = 0;
@@ -36,6 +38,25 @@ Studentas::Studentas(std::istream& is) : egzaminas_(0), galVid_(0), galMed_(0) {
 Studentas::~Studentas() {
     nd_.clear();
 }
+Studentas::Studentas(const Studentas& kitas)
+    : vardas_(kitas.vardas_), pavarde_(kitas.pavarde_), nd_(kitas.nd_),
+      egzaminas_(kitas.egzaminas_), galVid_(kitas.galVid_), galMed_(kitas.galMed_) { }
+
+
+
+Studentas& Studentas::operator=(const Studentas& kitas) {
+    if (this != &kitas) {          
+        vardas_ = kitas.vardas_;
+        pavarde_ = kitas.pavarde_;
+        nd_ = kitas.nd_;
+        egzaminas_ = kitas.egzaminas_;
+        galVid_ = kitas.galVid_;
+        galMed_ = kitas.galMed_;
+    }
+    return *this;                  
+}
+
+
 void Studentas::skaiciuotiGalutinius() {
     galVid_ = vidurkis(nd_, egzaminas_);
     galMed_ = mediana(nd_, egzaminas_);
@@ -66,6 +87,26 @@ std::istream& Studentas::readStudent(std::istream& is) {
     skaiciuotiGalutinius();
     return is;
 }
+
+std::istream& operator>>(std::istream& is, Studentas& s) {
+    std::string eilute;
+    while (std::getline(is, eilute)) {
+        if (eilute.find_first_not_of(" \t\r") != std::string::npos) {
+            break;                 // radome netuscia eilute
+        }
+    }
+    if (eilute.find_first_not_of(" \t\r") == std::string::npos) {
+        is.setstate(std::ios::failbit);   // daugiau eiluciu nera
+        return is;
+    }
+    std::istringstream ss(eilute);
+    if (!s.readStudent(ss)) {
+        is.setstate(std::ios::failbit);   // eilute netinkama 
+    }
+    return is;
+}
+
+
 bool palygintiPagalPazymi(const Studentas& a, const Studentas& b) {
     return a.galVid() < b.galVid();
 }
