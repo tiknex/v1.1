@@ -77,5 +77,3 @@ bool palygintiPagalVarda(const Studentas& a, const Studentas& b) {
 bool palygintiPagalPavarde(const Studentas& a, const Studentas& b) {
     return a.pavarde() < b.pavarde();
 }
-
-
