@@ -8,6 +8,8 @@
 #include <cstdlib>
 #include <ctime>
 #include <chrono>
+#include <type_traits>
+#include "zmogus.h"
 #include "studentas.h"
 #include "funkcijos.h"
 using namespace std;
@@ -57,6 +59,33 @@ void rule_of_three_demo(){
     cout<<"Iseinant is sios funkcijos, A, B ir C sunaikinami - iskvieciamas destruktorius."<<endl;
 }
 
+// Parodo, kad Zmogus yra abstrakti klase, o Studentas - is jos isvestine klase
+void zmogus_demo(){
+    cout<<"\n=== Ar Zmogus yra abstrakti klase? ==="<<endl;
+    cout<<"is_abstract<Zmogus>:    "<<(is_abstract<Zmogus>::value ? "taip" : "ne")<<endl;
+    cout<<"is_abstract<Studentas>: "<<(is_abstract<Studentas>::value ? "taip" : "ne")<<endl;
+
+    // Zmogus zmogus;   // <- atkomentavus sia eilute programa NESUSIKOMPILIUOS:
+                   //    "cannot declare variable 'zmogus' to be of abstract type 'Zmogus'"
+    cout<<"Zmogus objekto sukurti negalima (eilute 'Zmogus zmogus;' main.cpp faile meta kompiliavimo klaida)."<<endl;
+
+    cout<<"\n=== Studentas yra Zmogus (paveldejimas) ==="<<endl;
+    Studentas A(string("Jonas"), string("Jonaitis"), vector<int>{8, 9, 7, 10}, 9);
+    Zmogus* z = &A;                // rodykle i bazine klase gali rodyti i Studenta
+    cout<<"Per Zmogus rodykle: vardas = "<<z->vardas()<<", pavarde = "<<z->pavarde()<<endl;
+    cout<<"z->spausdinti(): ";
+    z->spausdinti(cout);           // iskvieciama Studentas::spausdinti (virtualus metodas)
+    cout<<endl;
+
+    cout<<"\n=== Triju metodu taisykle veikia ir su paveldejimu ==="<<endl;
+    Studentas B(A);                // kopijavimo konstruktorius (kartu kopijuojamas ir Zmogus)
+    cout<<"B(A): "<<B<<" adresas: "<<&B<<endl;
+    Studentas C;
+    C = A;                         // priskyrimo operatorius (kartu priskiriamas ir Zmogus)
+    cout<<"C = A: "<<C<<" adresas: "<<&C<<endl;
+    cout<<"A:     "<<A<<" adresas: "<<&A<<endl;
+}
+
 template <typename Konteineris>
 void programa(string konteinerio_pavadinimas){
     Konteineris studentai;
@@ -74,6 +103,7 @@ void programa(string konteinerio_pavadinimas){
     cout<<"7 - Nuskaityti is failo ir isvesti galutini pazymi"<<endl;
     cout<<"8 - Testuoti kelis kartus ir apskaiciuoti laiku vidurki"<<endl;
     cout<<"9 - Rule of three ir ivesties/isvesties operatoriu demonstracija"<<endl;
+    cout<<"10 - Abstrakcios klases Zmogus demonstracija"<<endl;
     cout<<"Pasirinkite veiksma: ";
     cin>>pasirinkimas;
 
@@ -275,6 +305,8 @@ void programa(string konteinerio_pavadinimas){
 
     } else if (pasirinkimas == 9){
         rule_of_three_demo();
+    } else if (pasirinkimas == 10){
+        zmogus_demo();
     } else {
         cout<<"neteisingas pasirinkimas, bandykite dar karta."<<endl;
     }
