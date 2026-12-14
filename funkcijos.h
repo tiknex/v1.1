@@ -58,31 +58,8 @@ void rasyti_i_faila_pagal_pavarde(Konteineris& studentai, string isvesties_faila
     cout<<"Rezultatai issaugoti i faila: "<<isvesties_failas<<endl;
 }
 
-void generuoti_faila(int studentu_kiekis, string failo_pavadinimas){
-    ofstream failas(failo_pavadinimas);
-    if(!failas){
-        cout<<"Nepavyko sukurti failo"<<endl;
-        return;
-    }
-    failas<<left<<setw(20)<<"Vardas"<<setw(20)<<"Pavarde";
-    for(int j = 1; j <= 15; j++){
-        failas<<setw(6)<<"ND" + to_string(j);
-    }
-    failas<<"Egz."<<"\n";
-    
-    failas<<string(135, '-')<<"\n";
-    for(int i = 1; i<=studentu_kiekis; i++){
-        failas <<left<<setw(20)<<"Vardas" + to_string(i)<<setw(20)<<"Pavarde" + to_string(i);
-        for(int j = 0; j < 15; j++){
-            failas<<setw(6)<<rand() % 10 + 1;
-        }
-        failas<<rand() % 10 + 1<<"\n";
-    }
-    failas.close();
-}
-bool yra_vargsiukas(const Studentas& s){
-    return s.galVid() < 5.0;
-}
+void generuoti_faila(int studentu_kiekis, string failo_pavadinimas);
+bool yra_vargsiukas(const Studentas& s);
 template <typename Konteineris>
 void strategija_1(Konteineris& studentai, Konteineris& vargsiukai, Konteineris& kietiakiai){
     vargsiukai.clear();
@@ -116,12 +93,7 @@ void strategija_3(Konteineris& studentai, Konteineris& vargsiukai){
     vargsiukai.assign(make_move_iterator(riba), make_move_iterator(studentai.end()));
     studentai.erase(riba, studentai.end());
 }
-void strategija_3(list<Studentas>& studentai, list<Studentas>& vargsiukai){
-    vargsiukai.clear();
-    auto riba = stable_partition(studentai.begin(), studentai.end(),
-                          [](const Studentas& s){ return !yra_vargsiukas(s); });
-    vargsiukai.splice(vargsiukai.end(), studentai, riba, studentai.end());
-}
+void strategija_3(list<Studentas>& studentai, list<Studentas>& vargsiukai);
 template <typename Konteineris>
 Konteineris& padalinti(int strategija, Konteineris& studentai, Konteineris& vargsiukai, Konteineris& kietiakiai){
     if(strategija == 1){
@@ -152,14 +124,6 @@ void rasyti_i_faila_pagal_pazymi(Konteineris& studentai, string isvesties_failas
     failas.close();
 }
 // budas: 1 - pagal pazymi, 2 - pagal varda, 3 - pagal pavarde
-void rusiuoti(vector<Studentas>& studentai, int budas){
-    if(budas == 1)      sort(studentai.begin(), studentai.end(), palygintiPagalPazymi);
-    else if(budas == 2) sort(studentai.begin(), studentai.end(), palygintiPagalVarda);
-    else                sort(studentai.begin(), studentai.end(), palygintiPagalPavarde);
-}
+void rusiuoti(vector<Studentas>& studentai, int budas);
  
-void rusiuoti(list<Studentas>& studentai, int budas){
-    if(budas == 1)      studentai.sort(palygintiPagalPazymi);
-    else if(budas == 2) studentai.sort(palygintiPagalVarda);
-    else                studentai.sort(palygintiPagalPavarde);
-}
+void rusiuoti(list<Studentas>& studentai, int budas);
