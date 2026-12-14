@@ -25,9 +25,9 @@ void nuskaityti_is_failo(Konteineris& studentai, string failo_pavadinimas){
     getline(failas, eilute);
 
     while(getline(failas, eilute)){
-                istringstream ss(eilute);
+        istringstream ss(eilute);
         Studentas A;
-        if(A.readStudent(ss)){
+         if(ss >> A){
             studentai.push_back(A);
         }
 
@@ -42,16 +42,12 @@ void rasyti_i_faila_pagal_pavarde(Konteineris& studentai, string isvesties_faila
         cout<<"Nepavyko sukurti failo"<<endl;
         return;
     }
-    failas<<left<<setw(15)<<"Pavarde"<<setw(15)<<"Vardas"<<setw(15)<<"Galutinis(vid.)"<<"/"<<"Galutinis(med.)"<<endl;
-    failas<<string(70, '-')<<endl;
+    failas<<left<<setw(20)<<"Vardas"<<setw(20)<<"Pavarde"<<setw(18)<<"Galutinis(vid.)"<<"Galutinis(med.)"<<"\n";
+    failas<<string(76, '-')<<"\n";
     failas<<fixed<<setprecision(2);
 
         for(auto& s : studentai){
-               failas <<left<<setw(15)<<s.pavarde()
-               <<setw(15)<<s.vardas()
-               <<setw(15)<<s.galVid()
-               <<s.galMed()
-               <<endl;
+        failas<<s<<"\n";
     }
 
     failas.close();

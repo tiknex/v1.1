@@ -24,6 +24,39 @@ int pasirinkti_strategija(){
     }
     return strategija;
 }
+// Parodo, kad veikia visi "Rule of three" metodai ir operatoriai >> bei <<
+void rule_of_three_demo(){
+    cout<<"\n=== Ivesties operatorius >> (is teksto, kaip is failo eilutes) ==="<<endl;
+    istringstream eilute("Jonas Jonaitis 8 9 7 10 9");
+    Studentas A;
+    eilute >> A;
+    cout<<"A: "<<A<<" adresas: "<<&A<<endl;
+
+    cout<<"\n=== Kopijavimo konstruktorius: Studentas B(A) ==="<<endl;
+    Studentas B(A);
+    cout<<"B: "<<B<<" adresas: "<<&B<<endl;
+
+    cout<<"\n=== Kopijavimo priskyrimo operatorius: C = A ==="<<endl;
+    Studentas C(string("Petras"), string("Petraitis"), vector<int>{4, 5, 3}, 4);
+    cout<<"C pries: "<<C<<" adresas: "<<&C<<endl;
+    C = A;
+    cout<<"C po:    "<<C<<" adresas: "<<&C<<endl;
+
+    cout<<"\n=== Priskyrimas sau: A = A (neturi sugadinti duomenu) ==="<<endl;
+    Studentas& A_nuoroda = A;
+    A = A_nuoroda;
+    cout<<"A: "<<A<<endl;
+
+    cout<<"\n=== Isvesties operatorius << i faila (demo.txt) ==="<<endl;
+    ofstream failas("demo.txt");
+    failas<<A<<"\n"<<B<<"\n"<<C<<"\n";
+    failas.close();
+    cout<<"A, B ir C issaugoti i faila demo.txt"<<endl;
+
+    cout<<"\nDuomenys sutampa, bet adresai skirtingi - tai trys atskiri objektai."<<endl;
+    cout<<"Iseinant is sios funkcijos, A, B ir C sunaikinami - iskvieciamas destruktorius."<<endl;
+}
+
 template <typename Konteineris>
 void programa(string konteinerio_pavadinimas){
     Konteineris studentai;
@@ -40,6 +73,7 @@ void programa(string konteinerio_pavadinimas){
     cout<<"6 - Padalinti faila i vargsiukus ir kietiakius"<<endl;
     cout<<"7 - Nuskaityti is failo ir isvesti galutini pazymi"<<endl;
     cout<<"8 - Testuoti kelis kartus ir apskaiciuoti laiku vidurki"<<endl;
+    cout<<"9 - Rule of three ir ivesties/isvesties operatoriu demonstracija"<<endl;
     cout<<"Pasirinkite veiksma: ";
     cin>>pasirinkimas;
 
@@ -51,38 +85,35 @@ void programa(string konteinerio_pavadinimas){
     }
 
     if(pasirinkimas == 1){
-        string vardas, pavarde, atsakymas;
+        int budas_ivesti;
+        cout<<"kaip ivesti studenta? 1 - ranka, 2 - automatiskai (atsitiktiniai pazymiai)"<<endl;
+        cin>>budas_ivesti;
+        Studentas A;
+    if (budas_ivesti == 1) {
+        cout<<"iveskite vienoje eiluteje: vardas pavarde nd1 nd2 ... egzaminas"<<endl;
+        cout<<"(pvz.: Jonas Jonaitis 8 9 7 10 9)"<<endl;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');   // isvalom likusi Enter
+        if(!(cin >> A)){                                        // perdengtas ivesties operatorius >>
+            cin.clear();
+            cout<<"Netinkama ivestis, studentas nepridetas."<<endl;
+            continue;
+        }
+    } else {
+        string vardas, pavarde;
+        int kiekis_nd;
         vector<int> nd;
-        int egz;
         cout<<"iveskite studento varda"<<endl;
         cin>>vardas;
         cout<<"iveskite studento pavarde"<<endl;
         cin>>pavarde;
-        cout<<"ar norite sugeneruoti nd ir egazmino pazymius atsitiktinai taip/ne?"<<endl;
-        cin>>atsakymas;
-    if (atsakymas == "taip") {
-        int kiekis_nd;
         cout << "kiek nd pazymiu norite sugeneruoti?" << endl;
         cin >> kiekis_nd;
-
-    for (int j = 0; j < kiekis_nd; j++) {
-        nd.push_back(rand() % 10 + 1);
-    }
-        egz = rand() % 10 + 1;  
-    } else {
-    cout << "iveskite studento nd pazymius, kai baigsite iveskite -1" << endl;
-    while (true) {
-        int reiksme;
-        cin >> reiksme;
-        if (reiksme == -1) {
-            break;
+        for (int j = 0; j < kiekis_nd; j++) {
+            nd.push_back(rand() % 10 + 1);
         }
-       nd.push_back(reiksme);
+        int egz = rand() % 10 + 1;
+        A = Studentas(vardas, pavarde, nd, egz);                // kopijavimo priskyrimo operatorius
     }
-    cout<<"iveskite studento egzamino pazymi"<<endl;
-    cin>>egz;
-    }
-    Studentas A(vardas, pavarde, nd, egz);
     studentai.push_back(A);
     cout<<"studentas pridetas"<<endl;
     cout<<"Studento objekto adresas atmintyje: "<<&studentai.back()<<endl;
@@ -94,18 +125,11 @@ void programa(string konteinerio_pavadinimas){
         cout<<"Rezultatai bus issaugoti i faila."<<endl;
         rasyti_i_faila_pagal_pavarde(studentai, "rezultatai.txt");
     } else {
-    cout<<left<<setw(15)<<"Pavarde"<<setw(15)<<"Vardas"<<setw(15)<<"Galutinis(vid.)"<<"/"<<setw(18)<<"Galutinis(med.)"<<"Adresas"<<endl;    
-    cout<<string(85, '-')<<endl;
-    cout<<fixed<<setprecision(2);
-        for(auto& s : studentai){
-         cout <<left<<setw(15)<<s.pavarde()
-             <<setw(15)<<s.vardas()
-             <<setw(16)<<s.galVid()
-             <<setw(18)<<s.galMed()
-             <<&s
-             <<endl;
+    cout<<left<<setw(20)<<"Vardas"<<setw(20)<<"Pavarde"<<setw(18)<<"Galutinis(vid.)"<<setw(18)<<"Galutinis(med.)"<<"Adresas"<<endl;
+    cout<<string(95, '-')<<endl;
+    for(auto& s : studentai){
+        cout<<s<<&s<<endl;         // perdengtas isvesties operatorius << ir objekto adresas
     }
-    cout<<defaultfloat<<setprecision(6);
     }
 
     } else if(pasirinkimas == 3){
@@ -249,6 +273,8 @@ void programa(string konteinerio_pavadinimas){
         cout<<"Rusiavimas:               "<<suma_rusiavimas / kartai<<" s"<<endl;
         cout<<"Isvedimas i 2 failus:     "<<suma_isvedimas / kartai<<" s"<<endl;
 
+    } else if (pasirinkimas == 9){
+        rule_of_three_demo();
     } else {
         cout<<"neteisingas pasirinkimas, bandykite dar karta."<<endl;
     }
