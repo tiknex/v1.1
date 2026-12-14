@@ -24,39 +24,40 @@ static double mediana(const std::vector<int>& nd, int egz) {
         return (visos_reiksmes[n/2 - 1] + visos_reiksmes[n/2]) / 2.0;
     }
 }
-Studentas::Studentas() : egzaminas_(0), galVid_(0), galMed_(0) { }
+Studentas::Studentas() : Zmogus(), egzaminas_(0), galVid_(0), galMed_(0) { }
 Studentas::Studentas(const std::string& vardas, const std::string& pavarde,
                      const std::vector<int>& nd, int egzaminas)
-    : vardas_(vardas), pavarde_(pavarde), nd_(nd), egzaminas_(egzaminas) {
+    : Zmogus(vardas, pavarde), nd_(nd), egzaminas_(egzaminas) {   // varda ir pavarde inicializuoja Zmogus
     skaiciuotiGalutinius();
 }
 
-Studentas::Studentas(std::istream& is) : egzaminas_(0), galVid_(0), galMed_(0) {
+Studentas::Studentas(std::istream& is) : Zmogus(), egzaminas_(0), galVid_(0), galMed_(0) {
     readStudent(is);
 }
 
 Studentas::~Studentas() {
     nd_.clear();
 }
+
+// KOPIJAVIMO KONSTRUKTORIUS: kuria NAUJA objekta, kuris yra kito objekto kopija.
+// Iskvieciamas pvz.: Studentas B = A;  Studentas B(A);  vector.push_back(A);
 Studentas::Studentas(const Studentas& kitas)
-    : vardas_(kitas.vardas_), pavarde_(kitas.pavarde_), nd_(kitas.nd_),
+    : Zmogus(kitas),               // vardas ir pavarde nukopijuojami Zmogus kopijavimo konstruktoriumi
+      nd_(kitas.nd_),
       egzaminas_(kitas.egzaminas_), galVid_(kitas.galVid_), galMed_(kitas.galMed_) { }
 
-
-
+// KOPIJAVIMO PRISKYRIMO OPERATORIUS: JAU ESAMAM objektui priskiria kito objekto reiksmes.
+// Iskvieciamas pvz.: B = A;
 Studentas& Studentas::operator=(const Studentas& kitas) {
-    if (this != &kitas) {          
-        vardas_ = kitas.vardas_;
-        pavarde_ = kitas.pavarde_;
+    if (this != &kitas) {          // apsauga nuo priskyrimo sau (A = A)
+        Zmogus::operator=(kitas);  // vardas ir pavarde priskiriami Zmogus operatoriumi
         nd_ = kitas.nd_;
         egzaminas_ = kitas.egzaminas_;
         galVid_ = kitas.galVid_;
         galMed_ = kitas.galMed_;
     }
-    return *this;                  
+    return *this;                  // grazinamas pats objektas, kad veiktu C = B = A;
 }
-
-
 void Studentas::skaiciuotiGalutinius() {
     galVid_ = vidurkis(nd_, egzaminas_);
     galMed_ = mediana(nd_, egzaminas_);
@@ -87,7 +88,9 @@ std::istream& Studentas::readStudent(std::istream& is) {
     skaiciuotiGalutinius();
     return is;
 }
-
+// IVESTIES OPERATORIUS: cin >> studentas;  failas >> studentas;
+// Nuskaito viena eilute: vardas pavarde nd1 nd2 ... egzaminas
+// Tuscios eilutes praleidziamos (pvz. likes Enter po meniu pasirinkimo).
 std::istream& operator>>(std::istream& is, Studentas& s) {
     std::string eilute;
     while (std::getline(is, eilute)) {
@@ -101,11 +104,13 @@ std::istream& operator>>(std::istream& is, Studentas& s) {
     }
     std::istringstream ss(eilute);
     if (!s.readStudent(ss)) {
-        is.setstate(std::ios::failbit);   // eilute netinkama 
+        is.setstate(std::ios::failbit);   // eilute netinkama (pvz. bruksniai)
     }
     return is;
 }
 
+// ISVESTIES OPERATORIUS: cout << studentas;  failas << studentas;
+// Isveda: vardas, pavarde, galutinis (vid.), galutinis (med.)
 std::ostream& operator<<(std::ostream& os, const Studentas& s) {
     std::ios::fmtflags senas_formatas = os.flags();   // issaugom srauto nustatymus,
     std::streamsize senas_tikslumas = os.precision();  // kad ju nepakeistume kitiems
@@ -119,6 +124,11 @@ std::ostream& operator<<(std::ostream& os, const Studentas& s) {
     return os;
 }
 
+// Zmogus grynai virtualaus metodo realizacija Studentui
+void Studentas::spausdinti(std::ostream& os) const {
+    os << *this;
+}
+
 bool palygintiPagalPazymi(const Studentas& a, const Studentas& b) {
     return a.galVid() < b.galVid();
 }
@@ -130,5 +140,3 @@ bool palygintiPagalVarda(const Studentas& a, const Studentas& b) {
 bool palygintiPagalPavarde(const Studentas& a, const Studentas& b) {
     return a.pavarde() < b.pavarde();
 }
-
-
