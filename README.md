@@ -113,3 +113,65 @@ Jei klasė turi savo destruktorių, ji turi turėti ir kopijavimo konstruktorių
 
 ![Studento įvedimas ranka su >>](img/v1.2_1.png)
 
+## v1.5: abstrakti klasė Zmogus ir išvestinė klasė Studentas
+
+### Kas pasikeitė
+
+- Sukurta nauja **abstrakti bazinė klasė `Zmogus`** (`zmogus.h`, `zmogus.cpp`). Joje aprašyta tai, kas bendra visiems žmonėms: vardas ir pavardė.
+- Klasė **`Studentas` dabar yra išvestinė (derived)** iš `Zmogus`: `class Studentas : public Zmogus`. Vardą ir pavardę ji paveldi, o pati prideda tik studento duomenis (namų darbus, egzaminą, galutinius balus).
+- Programos veikimo logika liko tokia pati kaip v1.2: visi meniu punktai, strategijos ir laiko matavimai veikia taip pat.
+- Pridėtas meniu punktas **10**: abstrakčios klasės demonstracija.
+
+### Klasių struktūra
+
+| Klasė | Tipas | Duomenys | Svarbiausi metodai |
+|---|---|---|---|
+| `Zmogus` | abstrakti bazinė | `vardas_`, `pavarde_` (protected) | `vardas()`, `pavarde()`, `virtual ~Zmogus()`, grynai virtualus `spausdinti() = 0` |
+| `Studentas` | išvestinė iš `Zmogus` | `nd_`, `egzaminas_`, `galVid_`, `galMed_` (private) | `spausdinti() override`, `readStudent()`, `>>`, `<<`, trijų metodų taisyklė |
+
+### Kodėl Zmogus yra abstrakti klasė
+
+`Zmogus` turi **grynai virtualų metodą**:
+
+```cpp
+virtual void spausdinti(std::ostream& os) const = 0;
+```
+
+`= 0` reiškia, kad `Zmogus` šio metodo nerealizuoja. Todėl `Zmogus` tipo objekto sukurti negalima: eilutė `Zmogus zmogus;` sukelia kompiliavimo klaidą
+
+```
+error: cannot declare variable 'zmogus' to be of abstract type 'Zmogus'
+```
+
+`Studentas` šį metodą realizuoja (`override`), todėl `Studentas` objektus kurti galima.
+
+### Trijų metodų taisyklė su paveldėjimu
+
+| Metodas | Ką daro Studentas |
+|---|---|
+| Kopijavimo konstruktorius | `Studentas(const Studentas& kitas) : Zmogus(kitas), ...` – pirma nukopijuojama `Zmogus` dalis (vardas, pavardė), tada studento duomenys |
+| Kopijavimo priskyrimo operatorius | `Zmogus::operator=(kitas);` – pirma priskiriama `Zmogus` dalis, tada studento duomenys; apsauga nuo `A = A` išlieka |
+| Destruktorius | `Zmogus` destruktorius yra `virtual`, todėl ištrinant objektą per `Zmogus*` rodyklę iškviečiamas ir `Studentas` destruktorius |
+
+### Kompiliavimas
+
+Dabar programa turi keturis `.cpp` failus:
+
+```
+g++ main.cpp zmogus.cpp studentas.cpp funkcijos.cpp -o studentai
+```
+
+arba su `make` / `cmake` (abu failai atnaujinti).
+
+### Demonstracija (meniu 10)
+
+Programa parodo:
+- `is_abstract<Zmogus>` = **taip**, `is_abstract<Studentas>` = **ne**;
+- per `Zmogus*` rodyklę pasiekiamas `Studentas` objektas ir iškviečiamas jo `spausdinti()`;
+- kopijavimo konstruktorius ir priskyrimo operatorius veikia ir su paveldėjimu.
+
+![Meniu 10](img/v1.5_10.png)
+
+Bandymas sukurti `Zmogus` objektą (atkomentavus eilutę `Zmogus zmogus;` faile `main.cpp`):
+
+![Kompiliavimo klaida](img/v1.5_klaida.png.png)
