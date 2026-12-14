@@ -106,6 +106,18 @@ std::istream& operator>>(std::istream& is, Studentas& s) {
     return is;
 }
 
+std::ostream& operator<<(std::ostream& os, const Studentas& s) {
+    std::ios::fmtflags senas_formatas = os.flags();   // issaugom srauto nustatymus,
+    std::streamsize senas_tikslumas = os.precision();  // kad ju nepakeistume kitiems
+    os << std::left << std::setw(20) << s.vardas_
+       << std::setw(20) << s.pavarde_
+       << std::fixed << std::setprecision(2)
+       << std::setw(18) << s.galVid_
+       << std::setw(18) << s.galMed_;
+    os.flags(senas_formatas);
+    os.precision(senas_tikslumas);
+    return os;
+}
 
 bool palygintiPagalPazymi(const Studentas& a, const Studentas& b) {
     return a.galVid() < b.galVid();
