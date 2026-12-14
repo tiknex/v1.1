@@ -15,10 +15,10 @@
 
 ### Kompiliavimas
 
-Dabar programa turi du `.cpp` failus:
+Dabar programa turi tris `.cpp` failus:
 
 ```
-g++ main.cpp studentas.cpp -o studentai
+g++ main.cpp studentas.cpp funkcijos.cpp -o studentai
 ```
 
 arba su `make` / `cmake`, kaip aprašyta skyriuje „Įdiegimas ir paleidimas“.
@@ -67,3 +67,49 @@ arba su `make` / `cmake`, kaip aprašyta skyriuje „Įdiegimas ir paleidimas“
 - Su 100 000 įrašų skirtumas mažas (apie 0–9 %). Class versijoje padalinimas truko kiek ilgiau (apie 0.015 s ir 0.006 s), bet dėl tokių mažų laikų bendram rezultatui tai beveik neturi įtakos.
 - **Optimizavimo flag'ai**: kuo aukštesnis lygis, tuo programa šiek tiek greitesnė (-O3 greičiausias abiem versijoms), bet skirtumai nedideli: tarp -O1 ir -O3 apie 3–11 %. Daugiausia laimi rūšiavimas.
 - **.exe dydis**: mažiausias su **-O2**, didžiausias su **-O3**, nes -O3 agresyviau „išskleidžia“ kodą (inline, ciklų išskleidimas), kad veiktų greičiau. Class versijos `.exe` apie 13–17 % mažesnis nei struct.
+
+## v1.2: „Rule of three“ ir įvesties/išvesties operatoriai
+
+### „Rule of three“ (trijų metodų taisyklė)
+
+Jei klasė turi savo destruktorių, ji turi turėti ir kopijavimo konstruktorių bei kopijavimo priskyrimo operatorių. Visi trys realizuoti `Studentas` klasėje (`studentas.h`, `studentas.cpp`):
+
+| Metodas | Deklaracija | Kada iškviečiamas | Ką daro |
+|---|---|---|---|
+| Destruktorius | `~Studentas()` | kai objektas sunaikinamas (pvz. išėjus iš funkcijos) | išvalo pažymių sąrašą |
+| Kopijavimo konstruktorius | `Studentas(const Studentas& kitas)` | kuriant **naują** objektą kaip kito kopiją: `Studentas B(A);`, `Studentas B = A;`, `vector.push_back(A)` | nukopijuoja visus duomenis į naują objektą |
+| Kopijavimo priskyrimo operatorius | `Studentas& operator=(const Studentas& kitas)` | priskiriant **jau esamam** objektui: `C = A;` | perrašo duomenis; apsaugotas nuo priskyrimo sau (`A = A`); grąžina `*this`, todėl veikia ir `C = B = A;` |
+
+### Perdengti įvesties ir išvesties operatoriai
+
+| Operatorius | Pavyzdys | Ką daro |
+|---|---|---|
+| `>>` (įvestis) | `cin >> A;`, `failas >> A;` | nuskaito vieną eilutę formatu `vardas pavarde nd1 nd2 ... egzaminas`. Paskutinis skaičius yra egzaminas, likę – namų darbai. Tuščios eilutės praleidžiamos, o netinkama eilutė (pvz. be pažymių) nustato srauto klaidos būseną |
+| `<<` (išvestis) | `cout << A;`, `failas << A;` | išveda vardą, pavardę, galutinį balą pagal vidurkį ir pagal medianą (2 skaičiai po kablelio). Srauto nustatymai atstatomi, todėl kitų išvedimų formatas nepasikeičia |
+
+### Kaip programoje naudojami operatoriai
+
+**Duomenų įvestis:**
+- **Rankiniu būdu** (meniu 1 → 1): vartotojas vienoje eilutėje įveda `Jonas Jonaitis 8 9 7 10 9`, ir studentas nuskaitomas su `cin >> A`.
+- **Automatiniu būdu** (meniu 1 → 2): įvedamas vardas, pavardė ir namų darbų kiekis, o pažymiai sugeneruojami atsitiktinai. Objektas priskiriamas su `operator=`: `A = Studentas(vardas, pavarde, nd, egz);`.
+- **Iš failo** (meniu 5, 6, 7, 8): kiekviena failo eilutė nuskaitoma su `ss >> A`.
+
+**Duomenų išvestis:**
+- **Į ekraną** (meniu 2): `cout << s << &s` – studento duomenys ir jo adresas atmintyje.
+- **Į failą** (meniu 2, kai studentų > 100; meniu 6, 7, 8): `failas << s` į `rezultatai.txt`, `vargsiukai.txt`, `kietiakiai.txt`, `galutinis.txt`.
+
+### Demonstracija (meniu 9)
+
+9 meniu punktas parodo visų metodų veikimą:
+
+1. `>>` nuskaito studentą `A` iš teksto eilutės.
+2. **Kopijavimo konstruktorius**: `Studentas B(A);` – `B` turi tuos pačius duomenis, bet **kitą adresą atmintyje**.
+3. **Kopijavimo priskyrimo operatorius**: `C` iš pradžių yra kitas studentas, o po `C = A;` jo duomenys tampa tokie patys kaip `A`, bet adresas lieka tas pats.
+4. **Priskyrimas sau**: `A = A` duomenų nesugadina.
+5. `<<` išveda `A`, `B` ir `C` į failą `demo.txt`.
+6. Išėjus iš funkcijos, objektai sunaikinami ir iškviečiamas **destruktorius**.
+
+![Rule of three demonstracija](img/1.2_9.png)
+
+![Studento įvedimas ranka su >>](img/v1.2_1.png)
+
