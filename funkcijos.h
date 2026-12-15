@@ -40,7 +40,7 @@ void nuskaityti_is_failo(Konteineris& studentai, string failo_pavadinimas){
     while(getline(failas, eilute)){
         istringstream ss(eilute);
         Studentas A;
-        if(ss >> A){               // perdengtas ivesties operatorius >>
+        if(ss >> A){               
             studentai.push_back(A);
         }
 
@@ -65,7 +65,7 @@ void rasyti_i_faila_pagal_pavarde(Konteineris& studentai, string isvesties_faila
     failas<<string(76, '-')<<"\n";
 
     for(auto& s : studentai){
-        failas<<s<<"\n";          // perdengtas isvesties operatorius <<
+        failas<<s<<"\n";          
     }
 
     failas.close();
@@ -190,9 +190,9 @@ void rasyti_i_faila_pagal_pazymi(Konteineris& studentai, string isvesties_failas
     failas<<string(76, '-')<<"\n";
 
     for(auto& s : studentai){
-        failas<<s<<"\n";          // perdengtas isvesties operatorius <<
-    }
+        failas<<s<<"\n";          
     failas.close();
+    }
 }
 /**
  * @brief Surūšiuoja studentų vektorių (naudojamas std::sort).
