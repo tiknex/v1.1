@@ -1,3 +1,20 @@
+/**
+ * @file main.cpp
+ * @brief Programos meniu ir eiga.
+ *
+ * @mainpage Studentų galutinio balo skaičiuoklė (v2.0)
+ *
+ * Programa nuskaito studentų duomenis (ranka arba iš failo), apskaičiuoja
+ * galutinį balą (vidurkį ir medianą), padalina studentus į vargšiukus
+ * (galutinis < 5) ir kietiakius (galutinis >= 5) ir matuoja veikimo spartą.
+ * Veikia su std::vector ir std::list konteineriais.
+ *
+ * Pagrindinės klasės:
+ * - Zmogus: abstrakti bazinė klasė (vardas, pavardė);
+ * - Studentas: išvestinė klasė iš Zmogus (pažymiai ir galutiniai balai).
+ *
+ * Pagalbinės funkcijos aprašytos faile funkcijos.h.
+ */
 #include <iostream>
 #include <iomanip>
 #include <string>

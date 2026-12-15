@@ -1,0 +1,25 @@
+# Doxygen nustatymai. Dokumentacija generuojama komanda: doxygen Doxyfile
+# Rezultatas: docs/html/index.html
+
+PROJECT_NAME           = "Studentai"
+PROJECT_NUMBER         = v2.0
+PROJECT_BRIEF          = "Studentu galutinio balo skaiciuokle"
+OUTPUT_DIRECTORY       = docs
+
+INPUT                  = main.cpp zmogus.h studentas.h funkcijos.h
+INPUT_ENCODING         = UTF-8
+RECURSIVE              = NO
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+
+HAVE_DOT               = NO
+CLASS_GRAPH            = YES
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
